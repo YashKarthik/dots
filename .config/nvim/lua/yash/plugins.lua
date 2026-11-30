@@ -1,110 +1,165 @@
 require('lazy').setup({
 
+    -- colorscheme
     {
-      'maxmx03/solarized.nvim',
-      lazy = false,
-      priority = 1000,
-      ---@type solarized.config
-      opts = {},
-      config = function(_, opts)
-        vim.o.termguicolors = true
-        vim.o.background = 'light'
-        require('solarized').setup(opts)
-        vim.cmd.colorscheme 'solarized'
-      end,
+        'maxmx03/solarized.nvim',
+        lazy = false,
+        priority = 1000,
+        opts = {
+            -- Mapped from VS Code's "Solarized (light)" token colors
+            on_highlights = function(c)
+                return {
+                    Comment = { fg = c.base1, italic = true },
+                    String = { fg = c.cyan },
+                    Character = { fg = c.orange },
+                    Number = { fg = c.magenta },
+                    Float = { fg = c.magenta },
+                    Boolean = { fg = c.yellow },
+                    Constant = { fg = c.yellow },
+                    Identifier = { fg = c.blue },
+                    Function = { fg = c.blue },
+                    Statement = { fg = c.green },
+                    Keyword = { fg = c.green },
+                    Conditional = { fg = c.green },
+                    Repeat = { fg = c.green },
+                    Exception = { fg = c.green },
+                    Operator = { fg = c.green },
+                    PreProc = { fg = c.yellow },
+                    Include = { fg = c.orange },
+                    Type = { fg = c.orange },
+                    StorageClass = { fg = c.base01, bold = true },
+                    Structure = { fg = c.orange },
+                    Special = { fg = c.red },
+                    SpecialChar = { fg = c.red },
+                    Tag = { fg = c.blue },
+                    Delimiter = { fg = c.base1 },
+
+                    ['@variable'] = { fg = c.blue },
+                    ['@variable.builtin'] = { fg = c.yellow },
+                    ['@variable.parameter'] = { fg = c.violet },
+                    ['@variable.member'] = { fg = c.base00 },
+                    ['@property'] = { fg = c.base00 },
+                    ['@constant'] = { fg = c.orange },
+                    ['@constant.builtin'] = { fg = c.yellow },
+                    ['@module'] = { fg = c.orange },
+                    ['@string.regexp'] = { fg = c.red },
+                    ['@string.escape'] = { fg = c.red },
+                    ['@type'] = { fg = c.orange },
+                    ['@type.builtin'] = { fg = c.green },
+                    ['@constructor'] = { fg = c.orange },
+                    ['@attribute'] = { fg = c.violet },
+                    ['@function.builtin'] = { fg = c.blue },
+                    ['@function.call'] = { fg = c.blue },
+                    ['@function.method'] = { fg = c.blue },
+                    ['@function.method.call'] = { fg = c.blue },
+                    ['@keyword.function'] = { fg = c.base01, bold = true },
+                    ['@keyword.type'] = { fg = c.base01, bold = true },
+                    ['@keyword.return'] = { fg = c.green },
+                    ['@keyword.import'] = { fg = c.orange },
+                    ['@punctuation.bracket'] = { fg = c.base1 },
+                    ['@punctuation.delimiter'] = { fg = c.base1 },
+                    ['@tag'] = { fg = c.blue },
+                    ['@tag.attribute'] = { fg = c.base1 },
+                    ['@tag.delimiter'] = { fg = c.base1 },
+                    ['@markup.heading'] = { fg = c.blue, bold = true },
+                    ['@markup.raw'] = { fg = c.cyan },
+                    ['@markup.list'] = { fg = c.yellow },
+                    ['@markup.quote'] = { fg = c.green },
+                    ['@markup.strong'] = { fg = c.magenta, bold = true },
+                    ['@markup.italic'] = { fg = c.magenta, italic = true },
+
+                    ['@lsp.type.class'] = { fg = c.orange },
+                    ['@lsp.type.type'] = { fg = c.orange },
+                    ['@lsp.type.namespace'] = { fg = c.orange },
+                    ['@lsp.type.parameter'] = { fg = c.violet },
+                    ['@lsp.type.function'] = { fg = c.blue },
+                    ['@lsp.type.method'] = { fg = c.blue },
+                    ['@lsp.type.property'] = { fg = c.base00 },
+                }
+            end,
+        },
+        config = function(_, opts)
+            vim.o.termguicolors = true
+            vim.o.background = 'light'
+            require('solarized').setup(opts)
+            vim.cmd.colorscheme 'solarized'
+        end,
     },
 
+    -- ui
     {
         'lukas-reineke/indent-blankline.nvim',
-        config = function () require("ibl").setup({
-            indent = {char = "·" },
-            scope = { enabled = false },
-        }
-        ) end
+        config = function()
+            require('ibl').setup({
+                indent = { char = '·' },
+                scope = { enabled = false },
+            })
+        end,
     },
-
-    {
-        'folke/twilight.nvim',
-        config = function() require('twilight').setup() end
-    },
-
-    {
-        'norcalli/nvim-colorizer.lua',
-        config = function() require'colorizer'.setup() end,
-    },
-
+    { 'folke/twilight.nvim', config = function() require('twilight').setup() end },
+    { 'catgoose/nvim-colorizer.lua', config = function() require('colorizer').setup() end },
     {
         'winston0410/range-highlight.nvim',
-        dependencies = {'winston0410/cmd-parser.nvim'},
-        config = function() require'range-highlight'.setup() end,
+        dependencies = { 'winston0410/cmd-parser.nvim' },
+        config = function() require('range-highlight').setup() end,
     },
-
     {
         'nvim-lualine/lualine.nvim',
-        dependencies = { 'kyazdani42/nvim-web-devicons', lazy = true },
-        config = function() require('lualine').setup() end,
+        dependencies = { 'nvim-tree/nvim-web-devicons', lazy = true },
     },
 
-    -- nice utils
+    -- utils
     'folke/which-key.nvim',
-    {
-        'windwp/nvim-autopairs',
-        config = function() require('nvim-autopairs').setup() end,
-    },
+    { 'windwp/nvim-autopairs', config = function() require('nvim-autopairs').setup() end },
 
-    -- lodash basically
+    -- fuzzy finder
     {
         'nvim-telescope/telescope.nvim',
-        dependencies = {
-            'nvim-lua/plenary.nvim',
-            'nvim-lua/popup.nvim',
-        },
-        version = '0.1.6',
+        dependencies = { 'nvim-lua/plenary.nvim' },
+        branch = 'master',
     },
 
-    { 'nvim-treesitter/nvim-treesitter', build=':TSUpdate' },
+    -- treesitter
+    { 'nvim-treesitter/nvim-treesitter', branch = 'main', build = ':TSUpdate' },
     'nvim-treesitter/nvim-treesitter-context',
-    {
-        'nvim-treesitter/nvim-treesitter-textobjects',
-        dependencies = 'nvim-treesitter/nvim-treesitter'
-    },
+    { 'nvim-treesitter/nvim-treesitter-textobjects', branch = 'main', dependencies = 'nvim-treesitter/nvim-treesitter' },
     {
         'stevearc/aerial.nvim',
         opts = {},
-        dependencies = {
-            "nvim-treesitter/nvim-treesitter",
-            "nvim-tree/nvim-web-devicons"
-        },
-        config = function() require("aerial").setup({
-            on_attach = function(bufnr)
-                vim.keymap.set("n", "<leader>an", "<cmd>AerialNavOpen<CR>", { buffer = bufnr })
-            end,
-        })
-        end
+        dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
+        config = function()
+            require('aerial').setup({
+                on_attach = function(bufnr)
+                    vim.keymap.set('n', '<leader>an', '<cmd>AerialNavOpen<CR>', { buffer = bufnr })
+                end,
+            })
+        end,
     },
 
     -- git
     {
         'lewis6991/gitsigns.nvim',
-        config = function() require('gitsigns').setup() end,
-    },
-    {
-        'tpope/vim-fugitive'
-    },
-
-    -- Interactive Reply Over Nvim
-    'Vigemus/iron.nvim',
-    {
-        'jpalardy/vim-slime',
         config = function()
-            vim.g.slime_target = "tmux"
-            vim.g.slime_default_config = {
-                socket_name = "default",
-                target_pane = "term"
-            }
-            vim.g.slime_dont_ask_default = 1
-        end
+            require('gitsigns').setup({
+                on_attach = function(bufnr)
+                    local gs = require('gitsigns')
+                    local function map(lhs, rhs, desc)
+                        vim.keymap.set('n', lhs, rhs, { buffer = bufnr, desc = desc })
+                    end
+                    map(']h', function() gs.nav_hunk('next') end, 'Next hunk')
+                    map('[h', function() gs.nav_hunk('prev') end, 'Previous hunk')
+                    map('<leader>gs', gs.stage_hunk, 'Stage hunk')
+                    map('<leader>gr', gs.reset_hunk, 'Reset hunk')
+                    map('<leader>gp', gs.preview_hunk, 'Preview hunk')
+                    map('<leader>gb', gs.blame_line, 'Blame line')
+                end,
+            })
+        end,
     },
+    'tpope/vim-fugitive',
+
+    -- python REPL (disabled; OCaml uses lua/yash/ocaml_repl.lua)
+    { 'Vigemus/iron.nvim', enabled = false },
 
     -- completion
     'neovim/nvim-lspconfig',
@@ -119,141 +174,69 @@ require('lazy').setup({
         version = 'v2.*',
         config = function()
             require('luasnip.loaders.from_vscode').lazy_load()
-            local luasnip = require('luasnip')
-            luasnip.filetype_extend('javascript', { 'html' })
-            luasnip.filetype_extend('typescript', { 'html' })
-            luasnip.filetype_extend('javascriptreact', { 'html' })
-            luasnip.filetype_extend('typescriptreact', { 'html' })
         end,
     },
     'rafamadriz/friendly-snippets',
     'onsails/lspkind.nvim',
 
-    -- linting
-    'mfussenegger/nvim-lint',
-
-    -- debugging
-     "nvim-neotest/nvim-nio",
-    'mfussenegger/nvim-dap',
-    'rcarriga/nvim-dap-ui',
-    'theHamsta/nvim-dap-virtual-text',
-    'nvim-telescope/telescope-dap.nvim',
-    'leoluz/nvim-dap-go',
+    -- (system)verilog LSP: downloads the lazyverilog-lsp server on first use
     {
-        'kevinhwang91/nvim-bqf',
-        ft='qf',
+        'lazyverilog/LazyVerilog',
+        submodules = false,
+        ft = { 'systemverilog', 'verilog' },
         config = function()
-            require"bqf".setup({
-                preview = {
-                    wrap = true
-                },
+            require('lazyverilog').setup({
+                capabilities = require('cmp_nvim_lsp').default_capabilities(),
             })
         end,
     },
 
-    --copilot
-    -- {
-    --     "yetone/avante.nvim",
-    --     event = "VeryLazy",
-    --     lazy = false,
-    --     version = false, -- Set this to "*" to always pull the latest release version, or set it to false to update to the latest code changes.
-    --     opts = {
-    --         provider = "copilot",
-    --         auto_suggestions_provider = "copilot",
-    --         copilot = {
-    --             endpoint = "https://api.githubcopilot.com",
-    --             model = "claude-3.5-sonnet",
-    --             timeout = 30000, -- Timeout in milliseconds
-    --             temperature = 0,
-    --             max_tokens = 4096,
-    --         },
-    --         behaviour = {
-    --             auto_suggestions = true,
-    --         },
-    --         build = "make",
-    --         mappings = {
-    --             --- @class AvanteConflictMappings
-    --             diff = {
-    --                 ours = "co",
-    --                 theirs = "ct",
-    --                 all_theirs = "ca",
-    --                 both = "cb",
-    --                 cursor = "cc",
-    --                 next = "]x",
-    --                 prev = "[x",
-    --             },
-    --             suggestion = {
-    --                 accept = "<C-CR>",
-    --                 next = "<C-]>",
-    --                 prev = "<S-C-]>",
-    --                 dismiss = "<C-0>",
-    --             },
-    --             jump = {
-    --                 next = "]]",
-    --                 prev = "[[",
-    --             },
-    --             submit = {
-    --                 normal = "<CR>",
-    --                 insert = "<C-s>",
-    --             },
-    --             sidebar = {
-    --                 apply_all = "A",
-    --                 apply_cursor = "a",
-    --                 switch_windows = "<Tab>",
-    --                 reverse_switch_windows = "<S-Tab>",
-    --             },
-    --         },
-    --         highlights = {
-    --             ---@type AvanteConflictHighlights
-    --             diff = {
-    --                 current = "Visual",
-    --                 incoming = "Search",
-    --             }, 
-    --             diff = {
-    --                 current = "Visual",
-    --                 incoming = "Search",
-    --             },
-    --             sidebar = {
-    --                 normal = {
-    --                     bg = "#e5e1d8",
-    --                 },
-    --             },
-    --         },
-    --         windows = {
-    --             ---@type "right" | "left" | "top" | "bottom"
-    --             position = "right", -- the position of the sidebar
-    --             wrap = true, -- similar to vim.o.wrap
-    --             width = 30, -- default % based on available width
-    --             sidebar_header = {
-    --                 enabled = false -- true, false to enable/disable the header
-    --             },
-    --             input = {
-    --                 prefix = "> ",
-    --                 height = 8, -- Height of the input window in vertical layout
-    --             },
-    --             ask = {
-    --                 floating = false, -- Open the 'AvanteAsk' prompt in a floating window
-    --                 start_insert = true, -- Start insert mode when opening the ask window
-    --                 border = "none",
-    --                 ---@type "ours" | "theirs"
-    --                 focus_on_apply = "theirs", -- which diff to focus after applying
-    --             },
-    --         },
-    --         suggestion = {
-    --             debounce = 75,
-    --             throttle = 0,
-    --         },
-    --     },
-    --     dependencies = {
-    --         "nvim-treesitter/nvim-treesitter",
-    --         "stevearc/dressing.nvim",
-    --         "nvim-lua/plenary.nvim",
-    --         "MunifTanjim/nui.nvim",
-    --         --- The below dependencies are optional,
-    --         "nvim-telescope/telescope.nvim", -- for file_selector provider telescope
-    --         "hrsh7th/nvim-cmp", -- autocompletion for avante commands and mentions
-    --         "zbirenbaum/copilot.lua" -- for providers='copilot'
-    --     },
-    -- }
-})
+    -- linting
+    'mfussenegger/nvim-lint',
 
+    -- debugging
+    'nvim-neotest/nvim-nio',
+    'mfussenegger/nvim-dap',
+    'mfussenegger/nvim-dap-python',
+    'rcarriga/nvim-dap-ui',
+    'theHamsta/nvim-dap-virtual-text',
+    'nvim-telescope/telescope-dap.nvim',
+    { 'kevinhwang91/nvim-bqf', ft = 'qf', config = function()
+        require('bqf').setup({ preview = { wrap = true } })
+    end },
+
+    {
+        "karb94/neoscroll.nvim",
+        config = function()
+            local neoscroll = require("neoscroll")
+            neoscroll.setup({ easing = "quadratic" })
+
+            local function wheel(lines)
+                return function()
+                    neoscroll.scroll(lines, { move_cursor = false, duration = 80 })
+                end
+            end
+            vim.keymap.set({ "n", "v", "x" }, "<ScrollWheelUp>", wheel(-5))
+            vim.keymap.set({ "n", "v", "x" }, "<ScrollWheelDown>", wheel(5))
+        end,
+    },
+
+    -- Verilog-only LSP (no SystemVerilog filetype attached)
+    {
+        'lazyverilog/LazyVerilog',
+        submodules = false,
+        ft = { 'verilog' },
+        config = function()
+            require('lazyverilog').setup({
+                filetypes = { 'verilog' },
+            })
+        end,
+    },
+
+    {
+        "folke/todo-comments.nvim",
+        dependencies = { "nvim-lua/plenary.nvim" },
+        opts = {}
+    }
+
+})

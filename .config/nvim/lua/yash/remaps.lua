@@ -1,101 +1,104 @@
-local function bind(op, outer_opts)
-    outer_opts = outer_opts or {noremap = true}
-    return function(lhs, rhs, opts)
-        opts = vim.tbl_extend("force",
-            outer_opts,
-            opts or {}
-        )
-        vim.keymap.set(op, lhs, rhs, opts)
-    end
-end
-
-local nmap = bind("n", {noremap = false})
-local imap = bind("i", {noremap = false})
-
-local nnoremap  = bind("n")
-local vnoremap  = bind("v")
-local xnoremap  = bind("x")
-local snoremap  = bind("s")
-local inoremap  = bind("i")
-local tnoremap  = bind("t")
-
 vim.g.mapleader = " "
 vim.g.maplocalleader = "m"
 
--- paste over highlight without losing stuff in d register
-xnoremap("<leader>p", "\"_dP")
+local function map(mode, lhs, rhs, desc)
+    vim.keymap.set(mode, lhs, rhs, { desc = desc })
+end
 
--- delete stuff without losing stuff in d register
-nnoremap("<leader>d", "\"_d")
-vnoremap("<leader>d", "\"_d")
+-- editing
+map("x", "<leader>p", '"_dP', "Paste over selection, keep register")
+map({ "n", "v" }, "<leader>D", '"_d', "Delete without yanking")
+map("v", "J", ":m '>+1<CR>gv=gv", "Move selection down")
+map("v", "K", ":m '<-2<CR>gv=gv", "Move selection up")
+map("n", "<Esc>", "<cmd>nohlsearch<CR>", "Clear search highlight")
 
--- search dots
-nnoremap("<leader>fp", function()
-    require('yash.telescope').search_dotfiles()
-end)
+-- windows
+map("n", "<C-h>", "<C-w>h", "Window left")
+map("n", "<C-j>", "<C-w>j", "Window down")
+map("n", "<C-k>", "<C-w>k", "Window up")
+map("n", "<C-l>", "<C-w>l", "Window right")
 
--- search files
-nnoremap("<leader>.", ":Telescope find_files <CR>")
-nnoremap("<leader>g", ":Telescope live_grep <CR>")
--- open tele
-nnoremap("<leader>t", ":Telescope <CR>")
+-- tabs
+map("n", "<leader>tn", "<cmd>tabnew<CR>", "New tab")
+map("n", "<leader>tc", "<cmd>tabclose<CR>", "Close tab")
+map("n", "<leader>to", "<cmd>tabonly<CR>", "Close other tabs")
+map("n", "<leader>t<", "<cmd>tabmove -1<CR>", "Move tab left")
+map("n", "<leader>t>", "<cmd>tabmove +1<CR>", "Move tab right")
 
--- Reload init.lua
-nnoremap("<leader>so", ":so ~/.config/nvim/init.lua")
+-- telescope
+map("n", "<leader>.", "<cmd>Telescope find_files<CR>", "Find files")
+map("n", "<leader>fg", "<cmd>Telescope live_grep<CR>", "Live grep")
+map("n", "<leader>fw", "<cmd>Telescope grep_string<CR>", "Grep word under cursor")
+map("n", "<leader>fb", "<cmd>Telescope buffers<CR>", "Buffers")
+map("n", "<leader>fr", "<cmd>Telescope oldfiles<CR>", "Recent files")
+map("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", "Help tags")
+map("n", "<leader>fs", "<cmd>Telescope lsp_document_symbols<CR>", "Document symbols")
+map("n", "<leader>fS", "<cmd>Telescope lsp_dynamic_workspace_symbols<CR>", "Workspace symbols")
+map("n", "<leader>fd", "<cmd>Telescope diagnostics<CR>", "Diagnostics")
+map("n", "<leader>ft", "<cmd>Telescope<CR>", "Telescope pickers")
+map("n", "<leader>fp", function()
+    require("yash.telescope").search_dotfiles()
+end, "Config files")
+
+-- reload the current lua file
+map("n", "<leader>so", "<cmd>source %<CR>", "Source current file")
 
 -- snippets
-vim.cmd [[
-    imap <silent><expr> <Tab> luasnip#expand_or_jumpable() ? '<Plug>luasnip-expand-or-jump' : '<Tab>' 
-    inoremap <silent> <S-Tab> <cmd>lua require'luasnip'.jump(-1)<Cr>
-    
-    snoremap <silent><expr> <Tab> luasnip#expand_or_jumpable() ? '<Plug>luasnip-expand-or-jump' : '<Tab>' 
-    snoremap <silent> <S-Tab> <cmd>lua require('luasnip').jump(-1)<Cr>
-]]
+vim.keymap.set({ "i", "s" }, "<Tab>", function()
+    local ls = require("luasnip")
+    if ls.expand_or_jumpable() then
+        ls.expand_or_jump()
+    else
+        vim.api.nvim_feedkeys(vim.keycode("<Tab>"), "n", false)
+    end
+end, { desc = "Expand or jump snippet" })
+vim.keymap.set({ "i", "s" }, "<S-Tab>", function()
+    require("luasnip").jump(-1)
+end, { desc = "Jump back in snippet" })
 
--- Emacs key mapping in insert mode; haha evil
-imap("<C-a>", "<Home>")
-imap("<C-e>", "<End>")
-imap("<C-b>", "<ESC>bi")
-imap("<C-f>", "<ESC>wa")
-imap("<C-n>", "<ESC>ja")
-imap("<C-p>", "<ESC>ka")
+-- emacs-style motion in insert mode
+map("i", "<C-a>", "<Home>", "Line start")
+map("i", "<C-e>", "<End>", "Line end")
+map("i", "<C-b>", "<Left>", "Char left")
+map("i", "<C-f>", "<Right>", "Char right")
 
--- Debugging
-nnoremap("<leader>dap", ":lua require'dap'.continue() <CR>")
-nnoremap("<leader>db", ":lua require'dap'.toggle_breakpoint() <CR>")
-nnoremap("<leader>dB", ":lua require'dap'.set_breakpoint() <CR>")
-nnoremap("<leader>dn", ":lua require'dap'.step_over() <CR>")
-nnoremap("<leader>di", ":lua require'dap'.step_into() <CR>")
-nnoremap("<leader>dr", ":lua require'dap'.repl_open() <CR>")
+-- debugging
+map("n", "<leader>dc", function() require("dap").continue() end, "Debug: continue")
+map("n", "<leader>db", function() require("dap").toggle_breakpoint() end, "Debug: toggle breakpoint")
+map("n", "<leader>dB", function()
+    require("dap").set_breakpoint(vim.fn.input("Condition: "))
+end, "Debug: conditional breakpoint")
+map("n", "<leader>dn", function() require("dap").step_over() end, "Debug: step over")
+map("n", "<leader>di", function() require("dap").step_into() end, "Debug: step into")
+map("n", "<leader>do", function() require("dap").step_out() end, "Debug: step out")
+map("n", "<leader>dr", function() require("dap").repl.toggle() end, "Debug: toggle REPL")
+map("n", "<leader>du", function() require("dapui").toggle() end, "Debug: toggle UI")
+map("n", "<leader>dt", function() require("dap").terminate() end, "Debug: terminate")
 
-tnoremap("<ESC>", "<C-\\><C-n>")
+map("t", "<Esc>", "<C-\\><C-n>", "Leave terminal mode")
 
--- Create a custom command :ww that saves and formats Elixir files
+-- :WW saves, and formats Elixir files with `mix format`
 vim.api.nvim_create_user_command("WW", function()
-  -- Save the file first
-  vim.cmd("write")
-  
-  -- Only run formatter on Elixir files
-  local filename = vim.fn.expand("%")
-  if filename:match("%.ex$") or filename:match("%.exs$") then
+    vim.cmd("write")
+
+    local filename = vim.fn.expand("%")
+    if not filename:match("%.exs?$") then
+        return
+    end
+
+    local bufnr = vim.api.nvim_get_current_buf()
     local view = vim.fn.winsaveview()
-    
-    -- Run mix format asynchronously
-    vim.fn.jobstart("mix format " .. vim.fn.shellescape(filename), {
-      on_exit = function(_, exit_code)
-        if exit_code == 0 then
-          vim.schedule(function()
-            if vim.api.nvim_buf_is_valid(vim.fn.bufnr(filename)) then
-              -- Reload file content
-              vim.cmd("checktime " .. vim.fn.bufnr(filename))
-              -- Restore cursor position
-              vim.fn.winrestview(view)
-              -- Join with previous undo block
-              pcall(function() vim.cmd("undojoin") end)
+    vim.fn.jobstart({ "mix", "format", filename }, {
+        on_exit = function(_, exit_code)
+            if exit_code ~= 0 then
+                return
             end
-          end)
-        end
-      end
+            vim.schedule(function()
+                if vim.api.nvim_buf_is_valid(bufnr) then
+                    vim.cmd("checktime " .. bufnr)
+                    vim.fn.winrestview(view)
+                end
+            end)
+        end,
     })
-  end
 end, {})
