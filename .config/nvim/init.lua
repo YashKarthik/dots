@@ -24,4 +24,5 @@ if not vim.g.vscode then
     -- require('yash.iron')
     require('yash.debugging')
     require('yash.block_comment')
+    require('yash.latex_render').setup()
 end

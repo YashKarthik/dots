@@ -54,3 +54,5 @@ vim.opt.shell = "/bin/zsh"
 vim.api.nvim_create_autocmd("TermOpen", {
   command = "setlocal nonumber norelativenumber",
 })
+
+vim.go.cmdheight = 0
